@@ -19,8 +19,10 @@
   },
   "homepage": "https://github.com/Juanes7222/OBS-Plugin-Radio#readme",
   "devDependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
     "concurrently": "^9.2.1",
     "daisyui": "^4.12.24",
+    "dseg": "^0.46.0",
     "esbuild": "0.27.4",
     "tailwindcss": "^3.4.19"
   }

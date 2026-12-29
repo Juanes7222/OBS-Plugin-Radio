@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 360 180" preserveAspectRatio="xMaxYMax meet">
+  <defs>
+    <pattern id="screen" width="3" height="3" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r=".85" fill="#492710"/>
+    </pattern>
+    <pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1-1M0 4 4 0M3 5 5 3" stroke="#492710" stroke-width="1.4"/>
+    </pattern>
+    <path id="fir" d="M0 0-2 8l1-.4-3 7 2-1-4 8 3-1-4 8 6-2v5h2v-5l6 2-4-8 3 1-4-8 2 1-3-7 1 .4Z"/>
+    <g id="grove">
+      <use xlink:href="#fir" transform="translate(0 8) scale(.7)"/>
+      <use xlink:href="#fir" x="9"/>
+      <use xlink:href="#fir" transform="translate(17 12) scale(.6)"/>
+      <use xlink:href="#fir" transform="translate(23 7) scale(.8)"/>
+    </g>
+    <path id="ridge" d="m12 180 57-21 13 2 36-27 14 3 30-26 9 7 8-2 15 13 26-13 14 8 21-18 16 8 37-32 7 3 20-17 25 13v99Z"/>
+    <path id="waves" d="M-11-12a16 16 0 0 0 0 24m-8-32a27 27 0 0 0 0 40m-8-48a39 39 0 0 0 0 56m-8-64a50 50 0 0 0 0 72"/>
+  </defs>
+
+  <circle cx="203" cy="106" r="65" fill="#ffe5a1"/>
+  <path d="M72 87h105m-57-6h35m-27 14h53M44 102h78m174-49h58m-70 6h42m-14-12h48" fill="none" stroke="#ffdd90" stroke-width="2"/>
+  <path fill="#a85523" opacity=".48" d="m38 180 33-35 12-3 32-30 8 6 17-17 19 11 18-16 10 4 9-9 25 19 29-24 13 5 12-10 18 8 19-23 11 1 24-24 13 9v128Z"/>
+  <use xlink:href="#ridge" fill="#ce7933"/>
+  <use xlink:href="#ridge" fill="url(#screen)"/>
+  <path fill="url(#hatch)" d="m27 180 58-16 36-20 16 4 46-26 19 6 44-14 15 5 30-20 18 2 51-28v107Z"/>
+
+  <!-- The transmitter and its guy wires -->
+  <g stroke="#352215" fill="none" stroke-linejoin="round" stroke-linecap="round" transform="translate(239 57)">
+    <g stroke-width="4">
+      <use xlink:href="#waves"/>
+      <use xlink:href="#waves" transform="scale(-1 1)"/>
+    </g>
+    <circle r="6" fill="#352215"/>
+    <path d="M0 0v25m-16 55L0 16l16 64M-6 35H6m-16 16h20m-24 17h28" stroke-width="3.4"/>
+    <path d="m-5 35 14 16-22 17m18-33L-9 51l22 17" stroke-width="2.2"/>
+    <path d="m-59 83 56-54m6 0 56 48" stroke-width="1.25"/>
+  </g>
+  <g fill="#562f18">
+    <path d="m44 180 41-11 30-18 16 3 45-19 54 22 45-22 29-21 12 1 44-21v86Z"/>
+    <use xlink:href="#grove" transform="translate(147 128) scale(.51)"/>
+    <use xlink:href="#grove" transform="translate(299 99) scale(.65)"/>
+    <use xlink:href="#grove" transform="translate(322 90) scale(.75)"/>
+  </g>
+  <g fill="#352215">
+    <path d="m0 180 39-8 29 1 36-12 13 2 37-14 15 2 32-18 16-3 11-7 23-1 14 8 24 5 10-4 8 2 53-21v68Z"/>
+    <use xlink:href="#grove" transform="translate(98 146) scale(.55)"/>
+    <use xlink:href="#grove" transform="translate(116 151) scale(.38)"/>
+    <use xlink:href="#grove" transform="translate(164 135) scale(.5)"/>
+    <use xlink:href="#grove" transform="translate(178 125) scale(.56)"/>
+    <use xlink:href="#grove" transform="translate(198 120) scale(.45)"/>
+    <use xlink:href="#grove" transform="translate(267 116) scale(.59)"/>
+    <use xlink:href="#grove" transform="translate(281 112) scale(.78)"/>
+    <use xlink:href="#grove" transform="translate(304 107) scale(.9)"/>
+    <use xlink:href="#grove" transform="translate(323 89) scale(1.23)"/>
+    <use xlink:href="#fir" transform="translate(356 74) scale(1.6)"/>
+  </g>
+</svg>

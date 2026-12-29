@@ -41,11 +41,13 @@ export function setConfigLocked(locked, { force = false } = {}) {
     }
 
     DOM.agentHint.textContent = locked
-        ? 'Transmisión activa: detené la transmisión para editar la configuración.'
+        ? 'Transmisión activa: detén la transmisión para editar la configuración.'
         : agentConfigFile
             ? `Se guarda en ${agentConfigFile}`
             : '';
     DOM.agentHint.classList.toggle('text-warning', locked);
+    DOM.settingsHint.textContent = locked ? DOM.agentHint.textContent : '';
+    DOM.settingsHint.classList.toggle('text-warning', locked);
 }
 
 export async function loadSettings({ refreshDevices = false } = {}) {
@@ -67,7 +69,7 @@ export async function loadSettings({ refreshDevices = false } = {}) {
         DOM.gainInput.value = String(view.settings.gainDb);
         DOM.mountInput.value = view.settings.mount ?? '';
     } catch (error) {
-        showStatus(DOM.metaStatus, `No se pudo leer la configuración: ${error.message}`, 'error');
+        showStatus(DOM.settingsStatus, `No se pudo leer la configuración: ${error.message}`, 'error');
     }
 }
 
@@ -97,7 +99,7 @@ export async function loadAgentConfigView() {
         DOM.cfgBackendSecret.value = '';
         DOM.cfgBackendSecret.placeholder = view.backend.secretConfigured ? '•••••• (sin cambios)' : 'sin definir';
 
-        setConfigLocked(isActiveStream());
+        setConfigLocked(isActiveStream(), { force: true });
     } catch (error) {
         DOM.agentHint.textContent = `No se pudo leer la configuración: ${error.message}`;
         DOM.agentHint.classList.add('text-warning');
@@ -106,7 +108,7 @@ export async function loadAgentConfigView() {
 
 async function onSaveAgentConfig() {
     if (isActiveStream()) {
-        showStatus(DOM.agentStatus, 'Detené la transmisión antes de cambiar la configuración', 'error');
+        showStatus(DOM.agentStatus, 'Detén la transmisión antes de cambiar la configuración', 'error');
         return;
     }
 
@@ -148,7 +150,7 @@ async function onSaveAgentConfig() {
 
 async function onSaveSettingsClick() {
     if (isActiveStream()) {
-        showStatus(DOM.metaStatus, 'Detené la transmisión antes de cambiar la configuración', 'error');
+        showStatus(DOM.settingsStatus, 'Detén la transmisión antes de cambiar la configuración', 'error');
         return;
     }
 
@@ -163,9 +165,9 @@ async function onSaveSettingsClick() {
             mount: DOM.mountInput.value.trim(),
         });
 
-        showStatus(DOM.metaStatus, 'Configuración guardada');
+        showStatus(DOM.settingsStatus, 'Configuración guardada');
     } catch (error) {
-        showStatus(DOM.metaStatus, `Error: ${error.message}`, 'error');
+        showStatus(DOM.settingsStatus, `Error: ${error.message}`, 'error');
     } finally {
         setConfigLocked(isActiveStream(), { force: true });
     }

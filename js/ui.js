@@ -1,50 +1,46 @@
-import { STATE } from './state.js';
+import { STATE, isActiveStream } from './state.js';
 import { DOM } from './dom.js';
 
-const ICON_PLAY = '<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
-const ICON_STOP = '<svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>';
-const ICON_BUSY = '<span class="loading loading-spinner loading-lg"></span>';
+const ICON_PLAY = '<svg viewBox="0 0 16 16"><path d="M3 2.5a1 1 0 0 1 1.5-.87l9 5.5a1 1 0 0 1 0 1.74l-9 5.5A1 1 0 0 1 3 13.5Z"/></svg>';
+const ICON_STOP = '<svg viewBox="0 0 16 16"><rect x="2" y="2" width="12" height="12" rx="1.5"/></svg>';
+const ICON_BUSY = '<span class="loading loading-spinner loading-sm"></span>';
 
 const STATE_LABELS = {
-    idle: 'detenido',
-    starting: 'iniciando…',
-    live: 'en línea',
-    reconnecting: 'reconectando…',
-    error: 'error de transmisión',
+    idle: 'En espera',
+    starting: 'Iniciando',
+    reconnecting: 'Reconectando',
+    error: 'Error de emisión',
 };
 
-// Last rendered value per surface: the panel polls every 2s and must not touch
-// the DOM (or restart CSS animations) when nothing changed.
+// Avoid restarting animations or announcing unchanged labels on every poll.
 const rendered = { status: '', main: '', detail: '' };
-
 const statusTimers = new WeakMap();
 
-/** A stream the station is not airing is not a working connection. */
-const isOffAir = () => STATE.streamState === 'live' && STATE.airing === false;
-
-function connectionState() {
-    if (!STATE.agentOnline) return 'disconnected';
-    if (STATE.streamState !== 'live') return 'connecting';
-    return isOffAir() ? 'connecting' : 'connected';
+function broadcastLabel() {
+    if (!STATE.agentOnline) return 'Sin confirmar';
+    if (STATE.streamState !== 'live') return STATE_LABELS[STATE.streamState] ?? STATE.streamState;
+    // Audio can be reaching the server without being aired by the station.
+    if (STATE.airing === null) return 'Enviando audio';
+    return STATE.airing ? 'Al aire' : 'Fuera del aire';
 }
 
 export function renderStatus() {
-    const connection = connectionState();
-    const label = connection === 'disconnected'
-        ? 'agente sin conexión'
-        : isOffAir()
-            ? 'sin aire en la emisora'
-            : STATE_LABELS[STATE.streamState] ?? STATE.streamState;
-
-    const key = `${connection}|${label}`;
+    const label = broadcastLabel();
+    const key = `${STATE.agentOnline}|${label}`;
     if (key !== rendered.status) {
         rendered.status = key;
-        DOM.statusIndicator.classList.remove('connected', 'disconnected', 'connecting');
-        DOM.statusIndicator.classList.add(connection);
-        DOM.statusLabel.textContent = label;
+        DOM.statusIndicator.classList.toggle('connected', STATE.agentOnline);
+        DOM.statusLabel.textContent = STATE.agentOnline ? 'Conectado' : 'Sin conexión';
+        DOM.statusIndicator.title = STATE.agentOnline
+            ? 'Conectado al agente local'
+            : 'Comprueba que radio-agent esté en ejecución.';
+        DOM.airStatus.textContent = label;
+        DOM.airClock.classList.toggle('on-air', STATE.streamState === 'live' && STATE.airing === true);
     }
 
-    const detail = STATE.agentOnline ? STATE.streamDetail ?? '' : '';
+    const detail = STATE.agentOnline
+        ? STATE.streamDetail ?? ''
+        : 'Comprueba que radio-agent esté en ejecución.';
     if (detail !== rendered.detail) {
         rendered.detail = detail;
         DOM.streamError.textContent = detail;
@@ -53,35 +49,17 @@ export function renderStatus() {
 }
 
 export function renderMainButton() {
-    const live = STATE.streamState === 'live';
-    const connecting = STATE.streamState === 'starting' || STATE.streamState === 'reconnecting';
-
-    const key = `${STATE.isProcessing}|${STATE.streamState}|${STATE.agentOnline}|${STATE.airing}`;
+    const stopping = isActiveStream();
+    const key = `${STATE.isProcessing}|${stopping}|${STATE.agentOnline}`;
     if (key === rendered.main) return;
     rendered.main = key;
 
     DOM.mainButton.disabled = STATE.isProcessing || !STATE.agentOnline;
-    DOM.mainButton.classList.toggle('active', live && !STATE.isProcessing);
-
-    if (STATE.isProcessing) {
-        DOM.mainIcon.innerHTML = ICON_BUSY;
-        DOM.mainLabel.textContent = 'PROCESANDO';
-    } else if (connecting) {
-        DOM.mainIcon.innerHTML = ICON_BUSY;
-        DOM.mainLabel.textContent = 'CONECTANDO';
-    } else if (live && STATE.airing === false) {
-        DOM.mainIcon.innerHTML = ICON_STOP;
-        DOM.mainLabel.textContent = 'SIN AIRE';
-    } else if (live) {
-        DOM.mainIcon.innerHTML = ICON_STOP;
-        DOM.mainLabel.textContent = 'AL AIRE';
-    } else {
-        DOM.mainIcon.innerHTML = ICON_PLAY;
-        DOM.mainLabel.textContent = 'INICIAR';
-    }
-
-    DOM.onAirBar.classList.toggle('on-air', live);
-    DOM.onAirBar.classList.toggle('off-air', !live);
+    DOM.mainButton.classList.toggle('active', stopping);
+    DOM.mainIcon.innerHTML = STATE.isProcessing ? ICON_BUSY : stopping ? ICON_STOP : ICON_PLAY;
+    DOM.mainLabel.textContent = STATE.isProcessing
+        ? 'Procesando…'
+        : stopping ? 'Detener transmisión' : 'Iniciar transmisión';
 }
 
 /** Shows a temporary message in one of the panel's status lines. */

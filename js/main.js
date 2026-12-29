@@ -85,9 +85,8 @@ async function onMainButtonClick() {
 
     try {
         await (stopping ? stopStream() : startStream());
-        showStatus(DOM.metaStatus, stopping ? 'Transmisión detenida' : 'Transmisión iniciada');
     } catch (error) {
-        showStatus(DOM.metaStatus, `Error: ${error.message}`, 'error');
+        showStatus(DOM.streamStatus, `Error: ${error.message}`, 'error');
     }
 
     // Keep the controls locked until the authoritative state comes back.
@@ -153,7 +152,6 @@ function init() {
     restoreDrafts(DRAFT_FIELDS);
     wireDraftPersistence(DRAFT_FIELDS);
 
-    renderStatus();
     renderMainButton();
     poll();
     loadSettings();

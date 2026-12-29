@@ -14,10 +14,13 @@ function formatElapsed(ms) {
 }
 
 function render() {
-    const text = formatElapsed(Date.now() - startedAt);
+    const elapsed = Date.now() - startedAt;
+    const text = formatElapsed(elapsed);
     if (text === lastText) return; // the label only changes once per second
     lastText = text;
     DOM.airTimer.textContent = text;
+    const seconds = Math.max(0, Math.floor(elapsed / 1000)) % 60;
+    DOM.airClock.style.setProperty('--needle', `${seconds / 60 * 100}%`);
 }
 
 function stopTimer() {
